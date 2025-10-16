@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapot Siswa</title>
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background: white;
+  padding: 30px;
+}
+h2 {
+  text-align: center;
+  color: #6b8fdc;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+.table th, .table td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: center;
+}
+.table th {
+  background: #6b8fdc;
+  color: white;
+}
+.btn {
+  background: #6b8fdc;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: block;
+  margin: 20px auto;
+}
+.btn:hover { background: #5478c3; }
+</style>
+</head>
+<body>
+
+<h2>Rapot Siswa</h2>
+<div id="info"></div>
+<table class="table" id="rapotTabel">
+  <thead>
+    <tr>
+      <th>Mata Pelajaran</th>
+      <th>Nilai</th>
+      <th>Keterangan</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<button class="btn" onclick="window.print()">🖨 Print Rapot</button>
+
+<script>
+const nisnTerpilih = localStorage.getItem("nisnTerpilih");
+const dataSiswa = JSON.parse(localStorage.getItem("dataSiswa")) || [];
+const siswa = dataSiswa.filter(s => s.nisn === nisnTerpilih);
+
+const infoDiv = document.getElementById("info");
+if (siswa.length > 0) {
+  infoDiv.innerHTML = `<p><b>Nama:</b> ${siswa[0].nama}<br><b>NISN:</b> ${siswa[0].nisn}</p>`;
+}
+
+const tbody = document.querySelector("tbody");
+const mapelSemua = [
+  "Matematika","Bahasa Indonesia","Bahasa Inggris","Bahasa Sunda",
+  "PJOK","PP","IPA","IPS","PABP","Seni Budaya","PLH","IT"
+];
+
+mapelSemua.forEach(m => {
+  const data = siswa.find(s => s.mapel === m);
+  let nilai = data ? ((parseInt(data.n1)+parseInt(data.n2)+parseInt(data.n3))/3).toFixed(1) : "-";
+  let ket = "-";
+  if (nilai !== "-") {
+    nilai = parseFloat(nilai);
+    if (nilai >= 90) ket = "Sangat Baik";
+    else if (nilai >= 80) ket = "Baik";
+    else if (nilai >= 70) ket = "Cukup";
+    else ket = "Perlu Bimbingan";
+  }
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${m}</td><td>${nilai}</td><td>${ket}</td>`;
+  tbody.appendChild(tr);
+});
+</script>
+
+</body>
+</html>

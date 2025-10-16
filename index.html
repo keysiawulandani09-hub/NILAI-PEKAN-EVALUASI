@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Nilai Siswa</title>
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background: #e8f0ff;
+  margin: 0;
+  padding: 0;
+}
+.navbar {
+  background: #6b8fdc;
+  color: white;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.navbar h2 { margin: 0; }
+
+.mapel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: #cfdcff;
+  padding: 8px;
+}
+.mapel-tabs button {
+  background: #6b8fdc;
+  color: white;
+  border: none;
+  margin: 4px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mapel-tabs button.active {
+  background: #445fbf;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 25px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+button {
+  background: #6b8fdc;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+button:hover { background: #5478c3; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+.table th, .table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+.table th {
+  background: #6b8fdc;
+  color: white;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  width: 480px;
+  position: relative;
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.close {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  cursor: pointer;
+  font-size: 20px;
+  color: #6b8fdc;
+}
+.form-group { margin-bottom: 10px; }
+input, select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #6b8fdc;
+  border-radius: 5px;
+}
+hr { border: 0; border-top: 1px solid #ccc; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <h2>Data Nilai Siswa</h2>
+  <div>
+    <button id="tambahBtn">+ Tambah Satu</button>
+    <button id="tambahSemuaBtn">+ Tambah Semua Mapel</button>
+  </div>
+</div>
+
+<!-- Tab Mapel -->
+<div class="mapel-tabs" id="mapelTabs"></div>
+
+<div class="container">
+  <input type="text" id="searchInput" placeholder="Cari siswa..." style="width:100%; padding:8px; margin-bottom:10px;">
+  
+  <table class="table" id="tabelData">
+    <thead>
+      <tr>
+        <th>NISN</th>
+        <th>Nama</th>
+        <th>Mapel</th>
+        <th>Nilai 1</th>
+        <th>Ket 1</th>
+        <th>Nilai 2</th>
+        <th>Ket 2</th>
+        <th>Nilai 3</th>
+        <th>Ket 3</th>
+        <th>Rata-rata</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<!-- Modal Tambah Satu -->
+<div class="modal" id="modalTambah">
+  <div class="modal-content">
+    <span class="close" id="closeModal">&times;</span>
+    <h3 style="color:#6b8fdc;">Tambah Data Satu Mapel</h3>
+
+    <div class="form-group"><label>NISN</label><input type="text" id="nisnInput"></div>
+    <div class="form-group"><label>Nama</label><input type="text" id="namaInput"></div>
+    <div class="form-group"><label>Mapel</label><select id="mapelInput"></select></div>
+
+    <div class="form-group"><label>Nilai 1</label><input type="number" id="n1"></div>
+    <div class="form-group"><label>Keterangan 1</label><input type="text" id="k1" placeholder="contoh: sangat baik"></div>
+
+    <div class="form-group"><label>Nilai 2</label><input type="number" id="n2"></div>
+    <div class="form-group"><label>Keterangan 2</label><input type="text" id="k2"></div>
+
+    <div class="form-group"><label>Nilai 3</label><input type="number" id="n3"></div>
+    <div class="form-group"><label>Keterangan 3</label><input type="text" id="k3"></div>
+
+    <button id="simpanBtn">Simpan</button>
+  </div>
+</div>
+
+<!-- Modal Tambah Semua Mapel -->
+<div class="modal" id="modalSemua">
+  <div class="modal-content">
+    <span class="close" id="closeModalSemua">&times;</span>
+    <h3 style="color:#6b8fdc;">Tambah Data Semua Mapel</h3>
+    <div class="form-group"><label>NISN</label><input type="text" id="nisnAll"></div>
+    <div class="form-group"><label>Nama</label><input type="text" id="namaAll"></div>
+    <div id="mapelFormContainer"></div>
+    <button id="simpanSemuaBtn">Simpan Semua</button>
+  </div>
+</div>
+
+<script>
+const MAPEL = ["Semua","Matematika","Bahasa Indonesia","Bahasa Inggris","Bahasa Sunda","PJOK","PP","IPA","IPS","PABP","Seni Budaya","PLH","IT"];
+const dataSiswa = JSON.parse(localStorage.getItem("dataSiswa")) || [];
+let mapelAktif = "Semua";
+
+// Buat navbar mapel
+const mapelTabs = document.getElementById("mapelTabs");
+MAPEL.forEach(m=>{
+  const btn=document.createElement("button");
+  btn.textContent=m;
+  btn.onclick=()=>{ mapelAktif=m; aktifkanTab(m); renderTabel(); };
+  mapelTabs.appendChild(btn);
+});
+function aktifkanTab(m){
+  [...mapelTabs.children].forEach(b=>b.classList.remove("active"));
+  const activeBtn=[...mapelTabs.children].find(b=>b.textContent===m);
+  if(activeBtn) activeBtn.classList.add("active");
+}
+aktifkanTab(mapelAktif);
+
+// Render tabel
+function renderTabel(){
+  const tbody=document.getElementById("tbody");
+  tbody.innerHTML="";
+  let filtered = mapelAktif==="Semua"? dataSiswa : dataSiswa.filter(s=>s.mapel===mapelAktif);
+  filtered.sort((a,b)=>a.nisn.localeCompare(b.nisn));
+  filtered.forEach(s=>{
+    const avg=((+s.n1 + +s.n2 + +s.n3)/3).toFixed(1);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${s.nisn}</td>
+      <td>${s.nama}</td>
+      <td>${s.mapel}</td>
+      <td>${s.n1}</td>
+      <td>${s.k1||"-"}</td>
+      <td>${s.n2}</td>
+      <td>${s.k2||"-"}</td>
+      <td>${s.n3}</td>
+      <td>${s.k3||"-"}</td>
+      <td>${avg}</td>
+      <td><button onclick="lihatRapot('${s.nisn}')">Lihat Rapot</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+function lihatRapot(nisn){
+  localStorage.setItem("nisnTerpilih",nisn);
+  window.location.href="rapot.html";
+}
+renderTabel();
+
+// modal satu mapel
+const modal=document.getElementById("modalTambah");
+document.getElementById("tambahBtn").onclick=()=>{
+  modal.style.display="flex";
+  isiSelectMapel();
+};
+document.getElementById("closeModal").onclick=()=>modal.style.display="none";
+
+// modal semua mapel
+const modalSemua=document.getElementById("modalSemua");
+document.getElementById("tambahSemuaBtn").onclick=()=>{
+  modalSemua.style.display="flex";
+  buatFormMapelLengkap();
+};
+document.getElementById("closeModalSemua").onclick=()=>modalSemua.style.display="none";
+
+window.onclick=(e)=>{
+  if(e.target===modal) modal.style.display="none";
+  if(e.target===modalSemua) modalSemua.style.display="none";
+};
+
+function isiSelectMapel(){
+  const select=document.getElementById("mapelInput");
+  select.innerHTML=MAPEL.filter(m=>m!=="Semua").map(m=>`<option ${m===mapelAktif?"selected":""}>${m}</option>`).join("");
+}
+
+// simpan 1 mapel
+document.getElementById("simpanBtn").onclick=()=>{
+  const nisn=document.getElementById("nisnInput").value;
+  const nama=document.getElementById("namaInput").value;
+  const mapel=document.getElementById("mapelInput").value;
+  const n1=document.getElementById("n1").value;
+  const n2=document.getElementById("n2").value;
+  const n3=document.getElementById("n3").value;
+  const k1=document.getElementById("k1").value;
+  const k2=document.getElementById("k2").value;
+  const k3=document.getElementById("k3").value;
+  if(!nisn || !nama || !mapel) return alert("Lengkapi semua data!");
+  dataSiswa.push({nisn,nama,mapel,n1,n2,n3,k1,k2,k3});
+  localStorage.setItem("dataSiswa",JSON.stringify(dataSiswa));
+  modal.style.display="none";
+  renderTabel();
+};
+
+// form semua mapel
+function buatFormMapelLengkap(){
+  const container=document.getElementById("mapelFormContainer");
+  container.innerHTML="";
+  MAPEL.filter(m=>m!=="Semua").forEach(m=>{
+    const div=document.createElement("div");
+    div.innerHTML=`
+      <h4 style="color:#6b8fdc;margin-bottom:5px;">${m}</h4>
+      <div class="form-group"><label>Nilai 1</label><input type="number" id="${m}_n1"></div>
+      <div class="form-group"><label>Keterangan 1</label><input type="text" id="${m}_k1"></div>
+      <div class="form-group"><label>Nilai 2</label><input type="number" id="${m}_n2"></div>
+      <div class="form-group"><label>Keterangan 2</label><input type="text" id="${m}_k2"></div>
+      <div class="form-group"><label>Nilai 3</label><input type="number" id="${m}_n3"></div>
+      <div class="form-group"><label>Keterangan 3</label><input type="text" id="${m}_k3"></div>
+      <hr>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// simpan semua mapel
+document.getElementById("simpanSemuaBtn").onclick=()=>{
+  const nisn=document.getElementById("nisnAll").value;
+  const nama=document.getElementById("namaAll").value;
+  if(!nisn || !nama) return alert("Lengkapi NISN dan Nama!");
+
+  MAPEL.filter(m=>m!=="Semua").forEach(m=>{
+    const n1=document.getElementById(`${m}_n1`).value;
+    const n2=document.getElementById(`${m}_n2`).value;
+    const n3=document.getElementById(`${m}_n3`).value;
+    const k1=document.getElementById(`${m}_k1`).value;
+    const k2=document.getElementById(`${m}_k2`).value;
+    const k3=document.getElementById(`${m}_k3`).value;
+    if(n1 || n2 || n3){
+      dataSiswa.push({nisn,nama,mapel:m,n1,n2,n3,k1,k2,k3});
+    }
+  });
+  localStorage.setItem("dataSiswa",JSON.stringify(dataSiswa));
+  modalSemua.style.display="none";
+  renderTabel();
+};
+
+// fitur cari
+document.getElementById("searchInput").addEventListener("input",function(){
+  const val=this.value.toLowerCase();
+  const rows=document.querySelectorAll("#tbody tr");
+  rows.forEach(r=>{
+    r.style.display=r.innerText.toLowerCase().includes(val)? "" : "none";
+  });
+});
+</script>
+</body>
+</html>
